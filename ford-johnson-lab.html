@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ford-Johnson step lab</title>
+<meta name="claude:search" content="Interactive teaching page for the Ford-Johnson (merge-insertion) sort. Type numbers and step through pairing, recursion, main and pend chains, and bounded binary search, with the matching pseudocode line highlighted. Also has a flowchart, a Jacobsthal order comparison, C++ index formulas, checkpoints and practice questions. Algorithm visualizer, sorting stepper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--soft:light-dark(#4d5560,#aab3bf);--line:light-dark(#d4d8dd,#343b45);--panel:light-dark(#f4f4f2,#181d24);
+--a:light-dark(#0a5cff,#4d8bff);--at:light-dark(#dce8ff,#1b2f57);--b:light-dark(#ffb400,#ffbe26);--bt:light-dark(#fff0c7,#4a3a10);--red:light-dark(#d91f18,#ff6a62);--ona:light-dark(#fff,#07101f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.tint{background:var(--panel)}
+h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--a)}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+button,input{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;border-radius:8px;color:var(--ink);background:var(--bg);border:2px solid var(--line);padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--ink)}
+form,.ctl,.pre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+form label{font-weight:600;flex-basis:100%}form input{flex:1 1 260px}
+#err{color:var(--red);font-weight:600;min-height:1.5em;margin:4px 0}
+.top{padding-bottom:36px}.top p{margin-top:10px}
+.metro{margin:18px 0 20px;border:10px solid var(--a);border-left:0;border-bottom-color:var(--b);border-radius:0 44px 44px 0;padding:0 34px 0 0}
+.metro div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.metro button{border:0;background:none;border-radius:0;position:relative;padding:18px 4px 12px;font-size:14px;line-height:1.2;text-align:left}
+.metro div+div button{padding:12px 4px 18px}
+.metro button::before{content:"";position:absolute;left:4px;top:-17px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.metro div+div button::before{top:auto;bottom:-17px}
+.metro button[aria-current]::before{background:var(--red)}
+.metro button[aria-current]{color:var(--red);font-weight:800}
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.say{border-block:2px solid var(--ink);padding:12px 0;margin:12px 0;min-height:108px}.say b{font-size:19px;display:block;line-height:1.25;margin-bottom:4px}
+.row{margin:14px 0}.row>span{font-weight:600;font-size:14px}
+.blocks{display:flex;flex-wrap:wrap;gap:8px 8px;margin-top:6px;min-height:62px}
+.k{text-align:center;font-size:13px;font-weight:600;line-height:1.5}
+.k div{display:flex;flex-wrap:wrap;border-radius:7px;overflow:hidden;outline:2px solid transparent;outline-offset:2px}
+.k i{font:600 15px/34px Figtree,system-ui,sans-serif;min-width:31px;padding:0 5px;flex:1 0 auto;font-variant-numeric:tabular-nums}
+.a i{background:var(--at)}.a i:last-child{background:var(--a);color:var(--ona);font-weight:800}
+.b i{background:var(--bt)}.b i:last-child{background:var(--b);color:#111;font-weight:800}
+.r i{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.pair{display:flex;flex-wrap:wrap;gap:3px;padding-bottom:2px;border-bottom:3px solid var(--line)}
+.hot div{outline-color:var(--red)}.hot span{color:var(--red)}
+.dim{opacity:.32}
+.count{display:flex;flex-wrap:wrap;gap:4px 28px;font-variant-numeric:tabular-nums}.count b{font-size:26px;font-weight:800;margin-right:6px}
+#code{background:var(--panel);margin:0;padding:12px 0;border-radius:10px;line-height:1.6}
+#code span{display:block;padding:0 14px;white-space:pre;width:max-content;min-width:100%}
+#code .on{background:var(--ink);color:var(--bg)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;margin-top:20px}
+.order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px;margin:20px 0}
+.bar{display:grid;grid-template-columns:36px minmax(0,1fr) 28px;gap:8px;align-items:center;margin:5px 0;font-weight:600}
+.bar span{height:22px;background:var(--at);border-radius:4px;position:relative}
+.bar span i{position:absolute;inset:0 auto 0 0;background:var(--a);color:var(--ona);border-radius:4px;font:600 13px/22px Figtree,system-ui,sans-serif;padding-left:7px;white-space:nowrap}
+.bar.bad span i{background:var(--b);color:#111}
+.big{font-size:19px;font-weight:800;margin-top:10px}
+figure{margin:0}svg{display:block;min-width:660px;width:100%;max-width:900px;height:auto;margin:auto}svg text{font:600 14px Figtree,system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+figcaption{color:var(--soft);margin-top:10px}
+table{border-collapse:collapse;width:100%;margin:8px 0 20px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 44px}
+li{margin:7px 0;max-width:68ch}ul,ol{padding-left:22px;margin:8px 0}
+details{border-bottom:1px solid var(--line)}summary{font-weight:600;padding:12px 0;cursor:pointer}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.metro{padding-right:18px}.metro button{font-size:13px}}
+</style></head><body>
+<section class="band top"><div class="in">
+<h1>Ford-Johnson, one step at a time</h1>
+<p>Pair numbers into bigger and bigger blocks, then walk back down and insert the losers with as few comparisons as possible. Press Next, or use the ← and → keys.</p>
+<form id="form"><label for="nums">Numbers to sort (2 to 32)</label><input id="nums" inputmode="numeric" autocomplete="off"><button>Load</button>
+<button type="button" data-p="3 5 9 7 4">5 numbers</button><button type="button" data-p="11 2 17 0 16 8 6 15 10 3 21">11 numbers</button><button type="button" data-p="11 2 17 0 16 8 6 15 10 3 21 1 18 9 14 19 12 5 4 20 13 7">Article's 22</button><button type="button" id="rand">Random</button></form>
+<p id="err" role="alert"></p>
+<div class="metro"><div id="down"></div><div id="up"></div></div>
+<div class="work"><div>
+<div class="ctl"><button id="prev">Back</button><button id="next">Next</button><button id="play">Play</button><button id="skip">Skip to next b</button><span id="pos"></span></div>
+<input type="range" id="scrub" min="0" aria-label="Step">
+<div class="say" aria-live="polite" id="say"></div>
+<div id="stage"></div>
+<div class="count" id="count"></div>
+</div><div><h3>Pseudocode, following along</h3><pre id="code"></pre></div></div>
+</div></section>
+
+<section class="band tint"><div class="in"><h2>Three ideas carry the whole algorithm</h2>
+<div class="three">
+<div><h3>A block is judged by its last number</h3><p>At block size 4, <code>6 15 8 16</code> is one item whose value is 16. Compare only that last number, the tail, but always move all four numbers together.</p></div>
+<div><h3>Each pair leaves you a promise</h3><p>After pairing, the smaller block is <b>b</b> and the larger is <b>a</b>, so b3 ≤ a3 is already known. When you insert b3, never search at or beyond a3. You already paid for that answer.</p></div>
+<div><h3>The recursion sorts the a's for you</h3><p>The call with double the block size orders whole pairs by their a. When it returns, a1 ≤ a2 ≤ a3… is true, and b1 ≤ a1, so b1, a1, a2, a3… is a sorted main chain at no extra cost.</p></div>
+</div></div></section>
+
+<section class="band"><div class="in"><h2>Why insert in the order 3, 2, 5, 4, 11, 10…</h2>
+<p>A binary search over 4 to 7 items costs at most 3 comparisons either way, so you want windows of exactly 3, 7, 15… items: full use of every comparison. Each bar is the largest window that b can face, and the number on the right is its worst-case cost.</p>
+<div class="order"><div><h3>Plain order: b2, b3, b4…</h3><div id="plain"></div></div><div><h3>Jacobsthal order: b3, b2, b5, b4…</h3><div id="jac"></div></div></div>
+<p>The group ends are 1, 3, 5, 11, 21, 43… Each is <code>current + 2 × previous</code>. Go backwards inside a group: inserting b5 adds one item in front of a5, but b4 stops at a4, so its window is still at most 7.</p>
+</div></section>
+
+<section class="band tint"><div class="in"><h2>Flowchart of one call</h2>
+<figure class="scroll" tabindex="0" aria-label="Flowchart, scrollable"><svg viewBox="0 0 760 596" role="img" aria-label="Pair blocks, recurse with double the size, build main, insert each b by bounded binary search, rebuild the sequence, return">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<g fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"><path d="M180 42V60"/><path d="M312 100H448"/><path d="M180 140V173"/><path d="M180 237V263"/><path d="M180 311V376"/><path d="M322 400H436"/><path d="M560 360V336"/><path d="M560 290V266"/><path d="M560 220V196"/><path d="M702 172H736V400H686"/><path d="M560 440V468"/><path d="M560 514V542"/></g>
+<g stroke="var(--ink)" stroke-width="2" fill="var(--bg)"><rect x="60" y="4" width="240" height="38" rx="19"/><path d="M180 62L310 100L180 138L50 100z"/><rect x="450" y="80" width="220" height="40" rx="20"/><rect x="40" y="175" width="280" height="62" rx="6"/><rect x="40" y="378" width="280" height="44" rx="6"/><path d="M560 362L684 400L560 438L438 400z"/><rect x="420" y="470" width="280" height="44" rx="6"/><rect x="450" y="544" width="220" height="40" rx="20"/></g>
+<rect x="40" y="265" width="280" height="46" rx="6" fill="var(--a)"/>
+<g fill="var(--b)"><rect x="420" y="290" width="280" height="44" rx="6"/><rect x="420" y="220" width="280" height="44" rx="6"/><rect x="420" y="150" width="280" height="44" rx="6"/></g>
+<text x="180" y="28">sortBlocks(size)</text><text x="180" y="105">2 whole blocks or more?</text><text x="350" y="92">no</text><text x="200" y="160">yes</text><text x="560" y="105">Return, nothing to pair</text>
+<text x="180" y="201">Compare the tails of each pair,</text><text x="180" y="221">swap whole blocks if left is larger</text>
+<text x="180" y="293" style="fill:var(--ona)">Recurse: sortBlocks(size × 2)</text><text x="180" y="350" style="paint-order:stroke;stroke:var(--panel);stroke-width:8px">a's are now in order</text>
+<text x="180" y="405">main = b1, a1, a2, a3…</text><text x="560" y="405">Any b left to insert?</text><text x="582" y="354">yes</text><text x="580" y="458">no</text>
+<g style="fill:#111"><text x="560" y="317" style="fill:#111">Take next b: 3, 2, 5, 4, 11…</text><text x="560" y="247" style="fill:#111">Binary search main, stopping before its a</text><text x="560" y="177" style="fill:#111">Insert that b into main</text></g>
+<text x="560" y="497">Copy blocks back in main's order</text><text x="560" y="569">Return to size ÷ 2</text>
+</svg></figure><p style="margin-top:12px">Code before the blue recursive call runs with growing blocks. Code after it runs with shrinking blocks, which is why pairing finishes completely before the first insertion.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>Turning it into C++98</h2>
+<p>Keep the numbers in one flat container and never build nested pairs. Let <code>main</code> hold tail <em>positions</em> rather than values: a position tells you the value, the whole block, and the partner.</p>
+<div class="two"><div><h3>Index formulas (size = block size)</h3>
+<table><tr><th>You need</th><th>Formula</th></tr>
+<tr><td>Tail of b<sub>k</sub></td><td><code>(2*k - 1) * size - 1</code></td></tr>
+<tr><td>Tail of a<sub>k</sub></td><td><code>2 * k * size - 1</code></td></tr>
+<tr><td>Partner of a b tail</td><td><code>tail + size</code></td></tr>
+<tr><td>Partner exists?</td><td><code>tail + size &lt; blocks * size</code></td></tr>
+<tr><td>First number of a block</td><td><code>tail - size + 1</code></td></tr>
+<tr><td>Leftovers start at</td><td><code>blocks * size</code></td></tr></table></div>
+<div><h3>One small function per job</h3>
+<table><tr><th>Function</th><th>Job</th></tr>
+<tr><td><code>swapVectorBlocks(leftStart, size)</code></td><td>Swap two neighbouring blocks, number by number.</td></tr>
+<tr><td><code>upperBoundVector(main, value, bound)</code></td><td>Lines 15 to 19: return the slot in [0, bound).</td></tr>
+<tr><td><code>insertVectorPending(main, tail, partnerTail)</code></td><td>Find the partner's slot in main, use it as the bound, insert.</td></tr>
+<tr><td><code>mergeInsertionVector(size)</code></td><td>Lines 1 to 13, including the recursion and the rebuild.</td></tr></table></div></div>
+<div class="two"><div><h3>Build it in this order</h3><ol>
+<li>Block swap and pairing at size 1. Print and check.</li>
+<li>Add the recursive call. Print on the way up to larger blocks.</li>
+<li>After the recursive call, only print main and the waiting b's.</li>
+<li>Insert them in simple b2, b3, b4 order. It should already sort.</li>
+<li>Switch to the Jacobsthal order, then count comparisons.</li>
+<li>Repeat for the deque, then add timing that includes loading.</li></ol></div>
+<div><h3>Bugs to expect</h3><ul>
+<li><b>Using <code>std::pair&lt;int,int&gt;</code> once.</b> It covers only size 1. Without recursion the a's are not sorted.</li>
+<li><b>Reusing an old bound.</b> Every insertion can shift a<sub>k</sub>, so look up its slot again each time.</li>
+<li><b>Overwriting the sequence while main still points into it.</b> Rebuild in a temporary, then assign.</li>
+<li><b>Losing leftovers.</b> Numbers that do not fill a block stay at the end untouched. They join in at a smaller size.</li>
+<li><b>Forgetting the odd b.</b> It has no a, so its bound is the end of main.</li>
+<li><b>Unsigned countdowns.</b> <code>k &gt;= 0</code> is always true for a <code>size_t</code>.</li></ul></div></div>
+<h3 style="margin-top:20px">Checkpoints for the numbers you loaded</h3><p>Print your container at the end of each stage and compare it with this.</p>
+<div class="scroll" tabindex="0"><table id="checks"></table></div>
+</div></section>
+
+<section class="band tint"><div class="in"><h2>Could you defend it?</h2><p>Answer out loud before opening each one.</p><div id="quiz"></div>
+<p style="margin-top:20px">Based on <a href="https://dev.to/emuminov/human-explanation-and-step-by-step-visualisation-of-the-ford-johnson-algorithm-5g91">emuminov's article</a> and <a href="https://github.com/emuminov/cpp_modules/tree/main/cpp09/ex02">code</a>. This version handles the final incomplete group with <code>min(curr, lastB)</code> instead of a second loop, and looks up each bound instead of calculating an offset.</p></div></section>
+
+<script>
+/*ALGO*/
+const tailB=(k,z)=>(2*k-1)*z-1, tailA=(k,z)=>2*k*z-1;
+function limit(n){let s=0;for(let k=1;k<=n;k++){let c=0;while(4*2**c<3*k)c++;s+=c}return s}
+function trace(input){
+  let v=input.slice(),comps=0;const S=[],ends=[];
+  const add=o=>S.push({seq:v.slice(),comps,...o});
+  const rec=(z,l)=>{
+    const n=Math.floor(v.length/z),st='P'+l;
+    if(n<2){add({st:'P'+Math.max(1,l-1),z,line:2,t:`Size ${z}: not enough blocks to make a pair`,d:`${v.length} numbers give ${n} whole block${n==1?'':'s'} of ${z}. This call returns, and the calls waiting above it start inserting.`});return}
+    add({st,z,line:1,t:`Pair blocks of ${z}`,d:`${v.length} ÷ ${z} gives ${n} whole blocks. ${n%2?'The last one has no partner and waits. ':''}${v.length%z?`${v.length%z} leftover number${v.length%z>1?'s':''} cannot fill a block at this size.`:''}`});
+    for(let j=0;j+1<n;j+=2){
+      const L=(j+1)*z-1,R=L+z,x=v[L],y=v[R];comps++;
+      add({st,z,line:4,hot:[j,j+1],t:`Compare tails: ${x} and ${y}`,d:x>y?`${x} is larger, so the two blocks must trade places.`:`${x} ≤ ${y}, so the pair is already in the right order.`});
+      if(x>y){for(let i=0;i<z;i++){const p=L-z+1+i;[v[p],v[p+z]]=[v[p+z],v[p]]}
+        add({st,z,line:4,hot:[j,j+1],t:z>1?`Swap both blocks of ${z}`:`Swap ${x} and ${y}`,d:z>1?`All ${z} numbers move together. This keeps every smaller pair inside them intact.`:`The smaller is now b, the larger is a.`})}
+    }
+    ends.push([`Pairing, size ${z}`,v.slice()]);
+    add({st,z,line:5,t:`Recurse with size ${z*2}`,d:`Pairs at this size become single blocks in the next call.`});
+    rec(z*2,l+1);
+    const I='I'+l,pairs=n>>1,last=pairs+n%2,main=[tailB(1,z)],pend=[];
+    for(let k=1;k<=pairs;k++)main.push(tailA(k,z));
+    for(let k=2;k<=last;k++)pend.push(k);
+    const put=o=>add({st:I,z,main:main.slice(),pend:pend.slice(),...o});
+    put({line:6,t:`Size ${z}: build main and pend`,d:`Labels are assigned again from current positions. Main starts sorted as b1 followed by every a. ${pend.length?`Waiting: ${pend.map(k=>'b'+k).join(', ')}.`:'No other b exists, so there is nothing to insert.'}`});
+    let prev=1,curr=3;
+    while(prev<last){
+      const from=Math.min(curr,last);
+      for(let k=from;k>prev;k--){
+        const T=tailB(k,z),x=v[T],p=main.indexOf(T+z),end=k<=pairs?p:main.length;let lo=0,hi=end;
+        put({line:15,cur:k,lo,hi,bound:end,pick:1,t:`Insert b${k}, tail ${x}`,d:(k==from?`New group: b${from}${from-1>prev?' down to b'+(prev+1):' only'}${from<curr?` (the full group would start at b${curr})`:''}. `:'')+(k<=pairs?`We know b${k} ≤ a${k}, so search only the ${end} block${end>1?'s':''} before a${k}.`:`b${k} has no partner, so search all ${end} blocks.`)});
+        while(lo<hi){const m=(lo+hi)>>1,y=v[main[m]],a=lo,b=hi;comps++;const left=x<y;left?hi=m:lo=m+1;
+          put({line:left?18:19,cur:k,lo:a,hi:b,mid:m,bound:end,t:`Is ${x} smaller than ${y}?`,d:`${left?`Yes, continue on the left`:`No, continue on the right`}. ${lo<hi?`${hi-lo} possible block${hi-lo>1?'s':''} remain.`:'The search is over: the slot is found.'}`})}
+        main.splice(lo,0,T);pend.splice(pend.indexOf(k),1);
+        put({line:20,ins:lo,t:`b${k} goes into slot ${lo}`,d:z>1?`The whole block of ${z} travels with its tail ${x}. Main is still sorted by tail.`:`Main is still sorted, one number longer.`});
+      }
+      [prev,curr]=[curr,curr+2*prev];
+    }
+    const out=[];for(const t of main)out.push(...v.slice(t-z+1,t+1));
+    v=out.concat(v.slice(n*z));ends.push([`Insertion, size ${z}`,v.slice()]);
+    add({st:I,z,line:13,done:z==1,t:z==1?'Sorted':`Write main back, size ${z} is done`,d:z==1?`${comps} comparisons used. Ford-Johnson never needs more than ${limit(v.length)} for ${v.length} numbers.`:`Blocks of ${z} are sorted by tail. The call for size ${z/2} now continues and splits them.`});
+  };
+  rec(1,1);return{S,ends,out:v,comps};
+}
+/*END*/
+{
+const $=i=>document.getElementById(i),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const code=['sortBlocks(size):',' 1  blocks = n / size',' 2  if blocks < 2: return',' 3  for each pair (left, right):',' 4    if tail(left) > tail(right): swap blocks',' 5  sortBlocks(size * 2)',' 6  main = [b1, a1, a2, a3, ...]',' 7  lastB = number of b blocks, odd one too',' 8  prev = 1, curr = 3',' 9  while prev < lastB:','10    for k = min(curr, lastB) down to prev + 1:','11      insertPending(main, b[k])','12    prev, curr = curr, curr + 2 * prev','13  copy blocks back in the order of main','','insertPending(main, b[k]):','14  bound = slot of a[k], or main.size if none','15  lo = 0, hi = bound','16  while lo < hi:','17    mid = (lo + hi) / 2','18    if tail(b[k]) < tail(main[mid]): hi = mid','19    else: lo = mid + 1','20  insert b[k] at slot lo'];
+$('code').innerHTML=code.map(c=>`<span data-n="${parseInt(c)||''}">${c.replace(/</g,'&lt;')||' '}</span>`).join('');
+let nums=[],T,i=0,timer=0;
+const name=(j,n)=>(j%2?'a':'b')+((j>>1)+1);
+const cells=a=>a.map(x=>`<i>${x}</i>`).join('');
+const block=(s,t,cls='',extra='')=>{const j=(t+1)/s.z-1;return`<div class="k ${j%2?'a':'b'} ${cls}"><div>${cells(s.seq.slice(t-s.z+1,t+1))}</div><span>${name(j)}${extra}</span></div>`};
+function stage(s){
+  const n=Math.floor(s.seq.length/s.z),rest=s.seq.slice(n*s.z),left=rest.length?`<div class="k r"><div>${cells(rest)}</div><span>leftover</span></div>`:'';
+  if(!s.main){let h='';
+    if(s.done)h=`<div class="k a"><div>${cells(s.seq)}</div></div>`;
+    else{for(let j=0;j<n;j+=2){const g=[j,j+1].filter(q=>q<n).map(q=>block(s,(q+1)*s.z-1,s.hot?(s.hot.includes(q)?'hot':'dim'):'')).join('');h+=`<div class="pair">${g}</div>`}h+=left}
+    return`<div class="row"><span>${s.done?'Sorted sequence':'Sequence, split into blocks of '+s.z}</span><div class="blocks">${h}</div></div>`}
+  const act=s.cur!=null,m=s.main.map((t,q)=>block(s,t,s.ins===q||s.mid===q?'hot':act&&(q<s.lo||q>=s.hi)?'dim':'',s.mid===q?' mid':act&&q===s.bound?' bound':s.ins===q?' new':'')).join('');
+  return`<div class="row"><span>Main chain${act?' (faded blocks are outside the search)':''}</span><div class="blocks">${m}</div></div><div class="row"><span>Pend, still waiting</span><div class="blocks">${s.pend.map(k=>block(s,tailB(k,s.z),k===s.cur?'hot':'')).join('')||'Empty'}</div></div>${left?`<div class="row"><span>Too few for a block at this size</span><div class="blocks">${left}</div></div>`:''}`;
+}
+function draw(){
+  const s=T.S[i];$('stage').innerHTML=stage(s);$('say').innerHTML=`<b>${s.t}</b>${s.d}`;
+  $('count').innerHTML=`<span><b>${s.comps}</b>comparisons so far</span><span><b>${limit(nums.length)}</b>worst case for ${nums.length} numbers</span>`;
+  $('pos').textContent=`Step ${i+1} of ${T.S.length}`;$('scrub').value=i;$('prev').disabled=!i;$('next').disabled=i==T.S.length-1;
+  document.querySelectorAll('#code span').forEach(e=>e.classList.toggle('on',e.dataset.n==s.line));
+  document.querySelectorAll('.metro button').forEach(e=>e.dataset.s==s.st?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Play'}
+function go(n){i=Math.max(0,Math.min(T.S.length-1,n));draw();if(i==T.S.length-1)stop()}
+function load(a,at=0){
+  stop();nums=a;T=trace(a);$('nums').value=a.join(' ');$('err').textContent='';$('scrub').max=T.S.length-1;
+  let L=0;while(Math.floor(a.length/2**L)>=2)L++;
+  const st=(c,w)=>Array.from({length:L},(_,l)=>`<button data-s="${c}${l+1}">${w}<br>size ${2**l}</button>`).join('');
+  $('down').innerHTML=st('P','Pair');$('up').innerHTML=st('I','Insert');
+  $('checks').innerHTML='<tr><th>After</th><th>Sequence</th></tr>'+T.ends.map(e=>`<tr><td style="white-space:nowrap">${e[0]}</td><td style="white-space:nowrap"><code>${e[1].join(' ')}</code></td></tr>`).join('');
+  go(at);
+}
+function parse(t){const w=t.trim().split(/[\s,]+/);if(w.some(x=>!/^\d{1,5}$/.test(x)))return'Use whole numbers from 0 to 99999, separated by spaces.';if(w.length<2||w.length>32)return`Enter 2 to 32 numbers. You have ${w.length}.`;return w.map(Number)}
+function submit(t){const r=parse(t);typeof r=='string'?$('err').textContent=r:load(r)}
+$('form').addEventListener('submit',e=>{e.preventDefault();submit($('nums').value)});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>submit(b.dataset.p));
+$('rand').onclick=()=>{const s=new Set,n=8+Math.floor(Math.random()*15);while(s.size<n)s.add(1+Math.floor(Math.random()*99));load([...s])};
+$('prev').onclick=()=>{stop();go(i-1)};$('next').onclick=()=>{stop();go(i+1)};
+$('skip').onclick=()=>{stop();const n=T.S.findIndex((s,q)=>q>i&&s.pick);go(n<0?T.S.length-1:n)};
+$('play').onclick=()=>{if(timer)return stop();if(i==T.S.length-1)i=-1;$('play').textContent='Pause';go(i+1);timer=setInterval(()=>go(i+1),reduce?2500:1500)};
+$('scrub').oninput=e=>{stop();go(+e.target.value)};
+document.querySelector('.metro').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(T.S.findIndex(s=>s.st==b.dataset.s))}};
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();stop();go(i+(e.key=='ArrowRight'?1:-1))}});
+const cost=w=>Math.ceil(Math.log2(w+1));
+const bars=(id,rows)=>{$(id).innerHTML=rows.map(([k,w])=>`<div class="bar ${[3,7,15].includes(w)?'':'bad'}">b${k}<span><i style="width:${Math.max(w/20*100,8)}%">${w}</i></span>${cost(w)}</div>`).join('')+`<p class="big">${rows.reduce((s,r)=>s+cost(r[1]),0)} comparisons at worst for b2 to b11</p>`};
+bars('plain',[2,3,4,5,6,7,8,9,10,11].map(k=>[k,2*k-2]));
+bars('jac',[[3,3],[2,3],[5,7],[4,7],[11,15],[10,15],[9,15],[8,15],[7,15],[6,15]]);
+$('quiz').innerHTML=[
+['Why move a whole block when you compared only its tail?','The numbers in front of the tail are earlier losers. If you separate them, a promise such as b2 ≤ a2 no longer holds at the smaller sizes, and the search bound becomes wrong.'],
+['Why does b1 go into main without a comparison?','b1 ≤ a1 is known from pairing, and a1 is the smallest a after the recursion. So b1 is the smallest item in main.'],
+['Eight b blocks exist. In which order are b2 to b8 inserted?','b3, b2, then b5, b4, then b8, b7, b6. The last group would start at b11, so it is cut short with min(curr, lastB).'],
+['Why is the bound looked up again before each insertion?','Every block inserted in front of a<sub>k</sub> moves it one slot right. Searching for its position compares indexes, not input numbers, so it does not add to the comparison count.'],
+['What happens with duplicates?','They work. Pairs swap only when left is strictly larger, and an equal b lands before its a or beside its equals. Main stays sorted.'],
+['Does fewer comparisons mean this is a fast sort?','Not usually. Inserting in the middle of a container shifts elements, and there is much copying. It pays off when each comparison is expensive.']
+].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+const start=d=>{const r=d&&Array.isArray(d.nums)?parse(d.nums.join(' ')):0;Array.isArray(r)?load(r,d.i|0):load([11,2,17,0,16,8,6,15,10,3,21]);if(d&&typeof d.typed=='string')$('nums').value=d.typed};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({nums,i,typed:$('nums').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
