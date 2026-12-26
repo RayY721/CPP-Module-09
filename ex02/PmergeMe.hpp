@@ -6,7 +6,7 @@
 /*   By: kuyu <kuyu@student.codam.nl>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/01 22:15:05 by kuyu              #+#    #+#             */
-/*   Updated: 2026/12/26 20:15:55 by kuyu             ###   ########.fr       */
+/*   Updated: 2026/12/26 20:43:17 by kuyu             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,13 +34,6 @@ class PmergeMe
 		void	insertDequePending(std::deque<Index>& main, Index bTail, Index aTail);
 
 		static int	parsePositiveInt(const char *arg);
-		// mergeInsertionVector(blockSize)
-		// swapVectorBlocks(leftStart, blockSize)
-		// upperBoundVector(main, value, bound)
-		// insertVectorPending(main, tail, partnerTail)
-
-		// vector:
-		
 
 	public:
 		PmergeMe();
