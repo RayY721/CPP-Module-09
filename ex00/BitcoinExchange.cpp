@@ -15,6 +15,8 @@
 #include <sstream>
 #include <iostream>
 #include <cctype>
+#include <cstdlib>
+#include <stdexcept>
 
 BitcoinExchange::BitcoinExchange() {}
 
@@ -56,56 +58,74 @@ void	BitcoinExchange::processInputFile(const std::string &filename)
 		throw std::runtime_error("could not open input file");
 
 	std::string	line;
-	std::getline(file, line);
-
+	bool		firstLine = true;
 	while (std::getline(file, line))
+	{
+		if (firstLine)
+		{
+			firstLine = false;
+			if (line == "date | value" || line == "date | value\r")
+				continue;
+		}
 		processLine(line);
+	}
+	if (file.bad() || !file.eof())
+		throw std::runtime_error("could not read input file");
+	if (firstLine)
+		throw std::runtime_error("input file contains no lines");
+}
+
+static bool	exceedsLimit(double amount, const std::string &digits)
+{
+	if (amount != 1000)
+		return amount > 1000;
+	// At the rounding boundary, 999.99... starts with 9, while
+	// 1000.00... starts with 1 and exceeds 1000 only if another digit is nonzero.
+	const std::string::size_type first = digits.find_first_of("123456789");
+	return digits[first] == '1'
+		&& digits.find_first_of("123456789", first + 1) != std::string::npos;
 }
 
 void	BitcoinExchange::processLine(const std::string &line)
 {
 	std::istringstream	row(line);
 	std::string	date;
-	float	amount;
-
-	if (std::getline(row, date, '|') && row >> amount)
-	{
-		char	extra;
-		// Check if there are any extra characters after the amount
-		if (row >> extra)
-		{
-			std::cout << "Error: bad input => " << line << std::endl;
-			return;
-		}
-		if (amount < 0 || amount > 1000)
-		{
-			if (amount < 0)
-				std::cout << "Error: not a positive number." << std::endl;
-			else
-				std::cout << "Error: too large a number." << std::endl;
-			return;
-		}
-		while (date.size() > 0 && (date.back() == ' ' || date.back() == '\t'))
-			date.pop_back();
-		if (!isValidDate(date))
-		{
-			std::cout << "Error: bad input => " << line << std::endl;
-			return;
-		}
-		std::map<std::string, float>::const_iterator	it = _rates.upper_bound(date);
-
-		if (it == _rates.begin())
-		{
-			std::cout << "Error: No earlier exchange rate for " << date << std::endl;
-			return;
-		}
-		it--;
-		std::cout << date << " => " << amount << " = " << amount * it->second << std::endl;
-	}
-	else
+	std::string	token;
+	char		extra;
+	if (!std::getline(row, date, '|') || !(row >> token) || row >> extra
+		|| token.find_first_not_of("0123456789+-.eE") != std::string::npos)
 	{
 		std::cout << "Error: bad input => " << line << std::endl;
+		return;
 	}
+	char *end;
+	const double amount = std::strtod(token.c_str(), &end);
+	while (!date.empty() && (date.back() == ' ' || date.back() == '\t'))
+		date.pop_back();
+	if (*end != '\0' || !isValidDate(date))
+	{
+		std::cout << "Error: bad input => " << line << std::endl;
+		return;
+	}
+	const std::string significand = token.substr(0, token.find_first_of("eE"));
+	if (token[0] == '-' && significand.find_first_of("123456789") != std::string::npos)
+	{
+		std::cout << "Error: not a positive number." << std::endl;
+		return;
+	}
+	if (exceedsLimit(amount, significand))
+	{
+		std::cout << "Error: too large a number." << std::endl;
+		return;
+	}
+	std::map<std::string, float>::const_iterator it = _rates.upper_bound(date);
+	if (it == _rates.begin())
+	{
+		std::cout << "Error: No earlier exchange rate for " << date << std::endl;
+		return;
+	}
+	--it;
+	std::cout << date << " => " << amount << " = " << amount * it->second << std::endl;
 }
 
 bool	BitcoinExchange::isValidDateFormat(const std::string &date) const
@@ -117,7 +137,7 @@ bool	BitcoinExchange::isValidDateFormat(const std::string &date) const
 	{
 		if (i == 4 || i == 7)
 			continue;
-		if (!std::isdigit(date[i]))
+		if (!std::isdigit(static_cast<unsigned char>(date[i])))
 			return (false);
 
 	}

@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "RPN.hpp"
+#include <climits>
 #include <stdexcept>
 #include <sstream>
 
@@ -35,7 +36,40 @@ static bool isDigit(char c) {
 	return (c >= '0' && c <= '9');
 }
 
-int	RPN::evaluate(const std::string input) {
+static long	applyOperator(char op, long left, long right)
+{
+	switch (op)
+	{
+		case '+':
+			if ((right > 0 && left > LONG_MAX - right)
+				|| (right < 0 && left < LONG_MIN - right))
+				break;
+			return left + right;
+		case '-':
+			if ((right > 0 && left < LONG_MIN + right)
+				|| (right < 0 && left > LONG_MAX + right))
+				break;
+			return left - right;
+		case '*':
+			if (left > 0 && (right > LONG_MAX / left || right < LONG_MIN / left))
+				break;
+			if (left < 0 && ((right > 0 && left < LONG_MIN / right)
+				|| (right < 0 && left < LONG_MAX / right)))
+				break;
+			return left * right;
+		case '/':
+			if (right == 0)
+				throw std::runtime_error("Division by zero");
+			if (left == LONG_MIN && right == -1)
+				break;
+			return left / right;
+		default:
+			throw std::runtime_error("Invalid character");
+	}
+	throw std::overflow_error("Integer overflow");
+}
+
+long	RPN::evaluate(const std::string &input) {
 	
 	std::istringstream	stream(input);
 	std::string			token;
@@ -56,25 +90,12 @@ int	RPN::evaluate(const std::string input) {
 		if (_values.size() < 2)
 			throw std::runtime_error("Invalid expression");
 
-		int	right = _values.back();
+		long	right = _values.back();
 		_values.pop_back();
-		int	left = _values.back();
+		long	left = _values.back();
 		_values.pop_back();
 
-		int result;
-		if (c == '+')
-			result = left + right;
-		else if (c == '-')
-			result = left - right;
-		else if (c == '*')
-			result = left * right;
-		else if (c == '/')
-		{
-			if (right == 0)
-				throw std::runtime_error("Division by zero");
-			result = left / right;
-		}
-		_values.push_back(result);
+		_values.push_back(applyOperator(c, left, right));
 	}
 	if (_values.size() != 1)
 		throw std::runtime_error("Invalid expression");

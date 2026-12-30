@@ -24,7 +24,7 @@ int	main (int argc, char *argv[])
 	try
 	{
 		RPN rpn;
-		int result = rpn.evaluate(argv[1]);
+		long result = rpn.evaluate(argv[1]);
 		std::cout << result << std::endl;
 	}
 	catch (const std::exception &e)

@@ -21,10 +21,10 @@ class RPN
 	public:
 		RPN();
 		~RPN();
-		int	evaluate(const std::string input);
+		long	evaluate(const std::string &input);
 		
 	private:
-		std::list<int> _values;
+		std::list<long> _values;
 		RPN(const RPN &other);
 		RPN &operator=(const RPN &other);
 };
